@@ -13,35 +13,54 @@ function App() {
   const [hero, setHero] = useState(null)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState(null)
+  const [bannedPublishers, setBannedPublishers] = useState([])
 
   const getRandomHeroId = () =>
     Math.floor(Math.random() * (MAX_HERO_ID - MIN_HERO_ID + 1)) + MIN_HERO_ID
+
+  // Helper used inside fetchHeroById to avoid tight recursion
+  const fetchRandomHeroWithLimit = async (remaining = 15) => {
+    if (remaining <= 0) {
+      throw new Error(
+        'No heroes found that match your current ban list. Try removing some publishers.',
+      )
+    }
+
+    const randomId = getRandomHeroId()
+    // We call the underlying API directly here without reapplying ban logic
+    // in fetchHeroById to avoid infinite loops.
+    const response = await fetch(`${BASE_URL}/${randomId}`)
+    const rawText = await response.text()
+
+    let data
+    try {
+      data = JSON.parse(rawText)
+    } catch {
+      return fetchRandomHeroWithLimit(remaining - 1)
+    }
+
+    if (data.response !== 'success') {
+      return fetchRandomHeroWithLimit(remaining - 1)
+    }
+
+    const heroPublisher = data?.biography?.publisher || 'Unknown'
+    if (
+      heroPublisher !== 'Unknown' &&
+      bannedPublishers.includes(heroPublisher)
+    ) {
+      return fetchRandomHeroWithLimit(remaining - 1)
+    }
+
+    setHero(data)
+    return
+  }
 
   async function fetchHeroById(id) {
     try {
       setIsLoading(true)
       setError(null)
 
-      const response = await fetch(`${BASE_URL}/${id}`)
-      const rawText = await response.text()
-
-      let data
-      try {
-        data = JSON.parse(rawText)
-      } catch {
-        throw new Error(
-          rawText.slice(0, 120) ||
-            `Unexpected response from API (status ${response.status})`,
-        )
-      }
-
-      if (!response.ok || data.response !== 'success') {
-        const message =
-          data?.error || `Network error: ${response.status} ${response.statusText}`
-        throw new Error(message)
-      }
-
-      setHero(data)
+      await fetchRandomHeroWithLimit()
     } catch (err) {
       setHero(null)
       setError(err.message)
@@ -50,13 +69,21 @@ function App() {
     }
   }
 
-  const fetchRandomHero = () => {
-    const randomId = getRandomHeroId()
-    fetchHeroById(randomId)
+  const fetchRandomHero = async () => {
+    setIsLoading(true)
+    setError(null)
+    try {
+      await fetchRandomHeroWithLimit()
+    } catch (err) {
+      setHero(null)
+      setError(err.message)
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   const handleDiscoverClick = () => {
-    fetchRandomHero()
+    void fetchRandomHero()
   }
 
   const primaryName = hero?.name ?? ''
@@ -65,6 +92,23 @@ function App() {
   const alignment = hero?.biography?.alignment || 'Unknown'
   const race = hero?.appearance?.race || 'Unknown'
   const imageUrl = hero?.image?.url
+
+  const isPublisherBanned =
+    publisher !== 'Unknown' && bannedPublishers.includes(publisher)
+
+  const togglePublisherBan = () => {
+    if (publisher === 'Unknown') return
+
+    setBannedPublishers((prev) =>
+      prev.includes(publisher)
+        ? prev.filter((p) => p !== publisher)
+        : [...prev, publisher],
+    )
+  }
+
+  const removeBannedPublisher = (value) => {
+    setBannedPublishers((prev) => prev.filter((p) => p !== value))
+  }
 
   return (
     <div className="app">
@@ -103,7 +147,15 @@ function App() {
                   </li>
                   <li>
                     <span className="attr-label">Publisher</span>
-                    <span className="attr-value">{publisher}</span>
+                    <button
+                      type="button"
+                      className={`attr-value attr-clickable${
+                        isPublisherBanned ? ' attr-banned' : ''
+                      }`}
+                      onClick={togglePublisherBan}
+                    >
+                      {publisher}
+                    </button>
                   </li>
                   <li>
                     <span className="attr-label">Alignment</span>
@@ -122,8 +174,28 @@ function App() {
         <aside className="sidebar">
           <h2 className="sidebar-title">Ban List</h2>
           <p className="sidebar-hint">
-            Clickable attributes and filters will appear here in later steps.
+            Click a publisher in the hero card to add or remove it here.
           </p>
+          <div className="ban-section">
+            <h3 className="ban-section-title">Publisher</h3>
+            {bannedPublishers.length === 0 ? (
+              <p className="ban-empty">No banned publishers yet.</p>
+            ) : (
+              <div className="ban-chips">
+                {bannedPublishers.map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className="ban-chip"
+                    onClick={() => removeBannedPublisher(value)}
+                  >
+                    {value}
+                    <span className="ban-chip-remove">×</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </aside>
       </main>
     </div>
