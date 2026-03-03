@@ -18,6 +18,7 @@ function App() {
     alignment: [],
     race: [],
   })
+  const [history, setHistory] = useState([])
 
   const getRandomHeroId = () =>
     Math.floor(Math.random() * (MAX_HERO_ID - MIN_HERO_ID + 1)) + MIN_HERO_ID
@@ -75,6 +76,20 @@ function App() {
     }
 
     setHero(data)
+
+    const entry = {
+      id: data.id,
+      name: data.name,
+      imageUrl: data.image?.url,
+      publisher: data.biography?.publisher || 'Unknown',
+      alignment: data.biography?.alignment || 'Unknown',
+      race: data.appearance?.race || 'Unknown',
+    }
+
+    setHistory((prev) => {
+      const withoutDuplicate = prev.filter((h) => h.id !== entry.id)
+      return [entry, ...withoutDuplicate].slice(0, 20)
+    })
     return
   }
 
@@ -274,6 +289,34 @@ function App() {
             )}
           </div>
         </aside>
+        <section className="history-section">
+          <h2 className="history-title">History</h2>
+          {history.length === 0 ? (
+            <p className="history-empty">
+              Discover a few heroes to start building your history.
+            </p>
+          ) : (
+            <div className="history-grid">
+              {history.map((item) => (
+                <article key={item.id} className="history-card">
+                  {item.imageUrl && (
+                    <img
+                      src={item.imageUrl}
+                      alt={item.name}
+                      className="history-image"
+                    />
+                  )}
+                  <div className="history-card-body">
+                    <h3 className="history-hero-name">{item.name}</h3>
+                    <p className="history-meta">
+                      {item.publisher} • {item.alignment} • {item.race}
+                    </p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
       </main>
     </div>
   )

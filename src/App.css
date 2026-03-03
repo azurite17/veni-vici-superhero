@@ -215,6 +215,58 @@
   color: #fca5a5;
 }
 
+.history-section {
+  grid-column: 1 / -1;
+  margin-top: 0.5rem;
+  padding: 1.5rem 1.75rem 0;
+}
+
+.history-title {
+  margin: 0 0 0.75rem;
+  font-size: 1.3rem;
+}
+
+.history-empty {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #9ca3af;
+}
+
+.history-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.history-card {
+  background: rgba(15, 23, 42, 0.85);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+}
+
+.history-image {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+}
+
+.history-card-body {
+  padding: 0.6rem 0.75rem 0.8rem;
+}
+
+.history-hero-name {
+  margin: 0 0 0.15rem;
+  font-size: 0.95rem;
+}
+
+.history-meta {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #9ca3af;
+}
+
 @media (max-width: 900px) {
   .hero-layout {
     grid-template-columns: minmax(0, 1fr);
