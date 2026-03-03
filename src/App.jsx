@@ -13,22 +13,49 @@ function App() {
   const [hero, setHero] = useState(null)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState(null)
-  const [bannedPublishers, setBannedPublishers] = useState([])
+  const [banList, setBanList] = useState({
+    publisher: [],
+    alignment: [],
+    race: [],
+  })
 
   const getRandomHeroId = () =>
     Math.floor(Math.random() * (MAX_HERO_ID - MIN_HERO_ID + 1)) + MIN_HERO_ID
 
-  // Helper used inside fetchHeroById to avoid tight recursion
-  const fetchRandomHeroWithLimit = async (remaining = 15) => {
+  const isHeroBanned = (heroData) => {
+    const heroPublisher = heroData?.biography?.publisher || 'Unknown'
+    const heroAlignment = heroData?.biography?.alignment || 'Unknown'
+    const heroRace = heroData?.appearance?.race || 'Unknown'
+
+    if (
+      heroPublisher !== 'Unknown' &&
+      banList.publisher.includes(heroPublisher)
+    ) {
+      return true
+    }
+
+    if (
+      heroAlignment !== 'Unknown' &&
+      banList.alignment.includes(heroAlignment)
+    ) {
+      return true
+    }
+
+    if (heroRace !== 'Unknown' && banList.race.includes(heroRace)) {
+      return true
+    }
+
+    return false
+  }
+
+  const fetchRandomHeroWithLimit = async (remaining = 20) => {
     if (remaining <= 0) {
       throw new Error(
-        'No heroes found that match your current ban list. Try removing some publishers.',
+        'No heroes found that match your current ban list. Try removing some filters.',
       )
     }
 
     const randomId = getRandomHeroId()
-    // We call the underlying API directly here without reapplying ban logic
-    // in fetchHeroById to avoid infinite loops.
     const response = await fetch(`${BASE_URL}/${randomId}`)
     const rawText = await response.text()
 
@@ -43,30 +70,12 @@ function App() {
       return fetchRandomHeroWithLimit(remaining - 1)
     }
 
-    const heroPublisher = data?.biography?.publisher || 'Unknown'
-    if (
-      heroPublisher !== 'Unknown' &&
-      bannedPublishers.includes(heroPublisher)
-    ) {
+    if (isHeroBanned(data)) {
       return fetchRandomHeroWithLimit(remaining - 1)
     }
 
     setHero(data)
     return
-  }
-
-  async function fetchHeroById(id) {
-    try {
-      setIsLoading(true)
-      setError(null)
-
-      await fetchRandomHeroWithLimit()
-    } catch (err) {
-      setHero(null)
-      setError(err.message)
-    } finally {
-      setIsLoading(false)
-    }
   }
 
   const fetchRandomHero = async () => {
@@ -94,20 +103,32 @@ function App() {
   const imageUrl = hero?.image?.url
 
   const isPublisherBanned =
-    publisher !== 'Unknown' && bannedPublishers.includes(publisher)
+    publisher !== 'Unknown' && banList.publisher.includes(publisher)
+  const isAlignmentBanned =
+    alignment !== 'Unknown' && banList.alignment.includes(alignment)
+  const isRaceBanned = race !== 'Unknown' && banList.race.includes(race)
 
-  const togglePublisherBan = () => {
-    if (publisher === 'Unknown') return
+  const toggleBan = (type, value) => {
+    if (value === 'Unknown') return
 
-    setBannedPublishers((prev) =>
-      prev.includes(publisher)
-        ? prev.filter((p) => p !== publisher)
-        : [...prev, publisher],
-    )
+    setBanList((prev) => {
+      const current = prev[type] || []
+      const nextValues = current.includes(value)
+        ? current.filter((v) => v !== value)
+        : [...current, value]
+
+      return {
+        ...prev,
+        [type]: nextValues,
+      }
+    })
   }
 
-  const removeBannedPublisher = (value) => {
-    setBannedPublishers((prev) => prev.filter((p) => p !== value))
+  const removeBan = (type, value) => {
+    setBanList((prev) => ({
+      ...prev,
+      [type]: (prev[type] || []).filter((v) => v !== value),
+    }))
   }
 
   return (
@@ -152,18 +173,34 @@ function App() {
                       className={`attr-value attr-clickable${
                         isPublisherBanned ? ' attr-banned' : ''
                       }`}
-                      onClick={togglePublisherBan}
+                      onClick={() => toggleBan('publisher', publisher)}
                     >
                       {publisher}
                     </button>
                   </li>
                   <li>
                     <span className="attr-label">Alignment</span>
-                    <span className="attr-value">{alignment}</span>
+                    <button
+                      type="button"
+                      className={`attr-value attr-clickable${
+                        isAlignmentBanned ? ' attr-banned' : ''
+                      }`}
+                      onClick={() => toggleBan('alignment', alignment)}
+                    >
+                      {alignment}
+                    </button>
                   </li>
                   <li>
                     <span className="attr-label">Race</span>
-                    <span className="attr-value">{race}</span>
+                    <button
+                      type="button"
+                      className={`attr-value attr-clickable${
+                        isRaceBanned ? ' attr-banned' : ''
+                      }`}
+                      onClick={() => toggleBan('race', race)}
+                    >
+                      {race}
+                    </button>
                   </li>
                 </ul>
               </div>
@@ -174,20 +211,60 @@ function App() {
         <aside className="sidebar">
           <h2 className="sidebar-title">Ban List</h2>
           <p className="sidebar-hint">
-            Click a publisher in the hero card to add or remove it here.
+            Click any attribute in the hero card to add or remove it here.
           </p>
           <div className="ban-section">
             <h3 className="ban-section-title">Publisher</h3>
-            {bannedPublishers.length === 0 ? (
+            {banList.publisher.length === 0 ? (
               <p className="ban-empty">No banned publishers yet.</p>
             ) : (
               <div className="ban-chips">
-                {bannedPublishers.map((value) => (
+                {banList.publisher.map((value) => (
                   <button
                     key={value}
                     type="button"
                     className="ban-chip"
-                    onClick={() => removeBannedPublisher(value)}
+                    onClick={() => removeBan('publisher', value)}
+                  >
+                    {value}
+                    <span className="ban-chip-remove">×</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="ban-section">
+            <h3 className="ban-section-title">Alignment</h3>
+            {banList.alignment.length === 0 ? (
+              <p className="ban-empty">No banned alignments yet.</p>
+            ) : (
+              <div className="ban-chips">
+                {banList.alignment.map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className="ban-chip"
+                    onClick={() => removeBan('alignment', value)}
+                  >
+                    {value}
+                    <span className="ban-chip-remove">×</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="ban-section">
+            <h3 className="ban-section-title">Race</h3>
+            {banList.race.length === 0 ? (
+              <p className="ban-empty">No banned races yet.</p>
+            ) : (
+              <div className="ban-chips">
+                {banList.race.map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className="ban-chip"
+                    onClick={() => removeBan('race', value)}
                   >
                     {value}
                     <span className="ban-chip-remove">×</span>
