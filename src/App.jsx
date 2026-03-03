@@ -6,11 +6,16 @@ const API_TOKEN = '021fafdee6c157b8a604b77b81ce3151'
 // Browser -> /superhero/api/<token>/70
 // Vite -> https://superheroapi.com/api/<token>/70
 const BASE_URL = `/superhero/api/${API_TOKEN}`
+const MIN_HERO_ID = 1
+const MAX_HERO_ID = 731
 
 function App() {
   const [hero, setHero] = useState(null)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState(null)
+
+  const getRandomHeroId = () =>
+    Math.floor(Math.random() * (MAX_HERO_ID - MIN_HERO_ID + 1)) + MIN_HERO_ID
 
   async function fetchHeroById(id) {
     try {
@@ -45,9 +50,13 @@ function App() {
     }
   }
 
+  const fetchRandomHero = () => {
+    const randomId = getRandomHeroId()
+    fetchHeroById(randomId)
+  }
+
   const handleDiscoverClick = () => {
-    // Static hero for Step 1 – Batman (id 70 from docs)
-    fetchHeroById(70)
+    fetchRandomHero()
   }
 
   const primaryName = hero?.name ?? ''
