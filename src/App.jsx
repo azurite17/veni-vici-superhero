@@ -148,11 +148,43 @@ function App() {
 
   return (
     <div className="app">
+      <aside className="history-sidebar">
+        <h2 className="history-title">History</h2>
+        {history.length === 0 ? (
+          <p className="history-empty">
+            Discover heroes to build your history.
+          </p>
+        ) : (
+          <div className="history-list">
+            {history.map((item) => (
+              <article key={item.id} className="history-card">
+                {item.imageUrl ? (
+                  <img
+                    src={item.imageUrl}
+                    alt={item.name}
+                    className="history-image"
+                  />
+                ) : (
+                  <div className="history-image history-image-fallback">
+                    <span>{item.name?.slice(0, 1) || '?'}</span>
+                  </div>
+                )}
+                <div className="history-card-body">
+                  <h3 className="history-hero-name">{item.name}</h3>
+                  <p className="history-meta">
+                    {item.publisher} • {item.alignment}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </aside>
       <main className="hero-layout">
         <section className="hero-card">
           <h1 className="app-title">Veni Vici!</h1>
           <p className="app-subtitle">
-            Discover superheroes from your wildest dreams.
+            Unmask superheroes from your wildest dreams 🦸
           </p>
           <button
             type="button"
@@ -167,12 +199,16 @@ function App() {
 
           {hero && !error && (
             <div className="hero-result">
-              {imageUrl && (
+              {imageUrl ? (
                 <img
                   className="hero-image"
                   src={imageUrl}
                   alt={primaryName}
                 />
+              ) : (
+                <div className="hero-image hero-image-fallback">
+                  <span>{primaryName || 'Unknown Hero'}</span>
+                </div>
               )}
               <div className="hero-details">
                 <h2 className="hero-name">{primaryName}</h2>
@@ -228,6 +264,20 @@ function App() {
           <p className="sidebar-hint">
             Click any attribute in the hero card to add or remove it here.
           </p>
+          <button
+            type="button"
+            className="clear-bans-button"
+            onClick={() =>
+              setBanList({ publisher: [], alignment: [], race: [] })
+            }
+            disabled={
+              banList.publisher.length === 0 &&
+              banList.alignment.length === 0 &&
+              banList.race.length === 0
+            }
+          >
+            Clear all bans
+          </button>
           <div className="ban-section">
             <h3 className="ban-section-title">Publisher</h3>
             {banList.publisher.length === 0 ? (
@@ -289,34 +339,6 @@ function App() {
             )}
           </div>
         </aside>
-        <section className="history-section">
-          <h2 className="history-title">History</h2>
-          {history.length === 0 ? (
-            <p className="history-empty">
-              Discover a few heroes to start building your history.
-            </p>
-          ) : (
-            <div className="history-grid">
-              {history.map((item) => (
-                <article key={item.id} className="history-card">
-                  {item.imageUrl && (
-                    <img
-                      src={item.imageUrl}
-                      alt={item.name}
-                      className="history-image"
-                    />
-                  )}
-                  <div className="history-card-body">
-                    <h3 className="history-hero-name">{item.name}</h3>
-                    <p className="history-meta">
-                      {item.publisher} • {item.alignment} • {item.race}
-                    </p>
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
-        </section>
       </main>
     </div>
   )
