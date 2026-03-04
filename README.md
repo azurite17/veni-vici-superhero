@@ -44,9 +44,9 @@ The following **additional** features are implemented:
 
 Here's a walkthrough of implemented user stories:
 
+![venivici](https://github.com/user-attachments/assets/87c216df-6b72-41da-a0cc-429ca8440d0b)
 
 
-<!-- Replace this with whatever GIF tool you used! -->
 GIF created with ...  
 [ScreenToGif](https://www.screentogif.com/) for Windows
 
