@@ -2,7 +2,7 @@
 
 Submitted by: **Madison Peterkin**
 
-This web app: **lets users “stumble” through random superheroes using the SuperHero API, revealing one hero at a time with their name, full name, publisher, alignment, race, and image. Each click of the Discover button fetches a new random hero while keeping results consistent and matched to the displayed image. Users can click attributes (publisher, alignment, and race) to add them to a dynamic ban list, ensuring that future heroes with those values are filtered out until unbanned, which creates a personalized discovery experience. The app also maintains a session-based history panel that shows all previously seen heroes with thumbnails and key details, so users can easily revisit characters they’ve already discovered.**
+This web app: **lets users “stumble” through random superheroes using the SuperHero API (https://superheroapi.com/index.html), revealing one hero at a time with their name, full name, publisher, alignment, race, and image. Each click of the Discover button fetches a new random hero while keeping results consistent and matched to the displayed image. Users can click attributes (publisher, alignment, and race) to add them to a dynamic ban list, ensuring that future heroes with those values are filtered out until unbanned, which creates a personalized discovery experience. The app also maintains a session-based history panel that shows all previously seen heroes with thumbnails and key details, so users can easily revisit characters they’ve already discovered.**
 
 Time spent: **7** hours spent in total
 
